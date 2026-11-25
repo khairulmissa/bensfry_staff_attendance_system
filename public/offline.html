@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e4fa8">
+    <title>Tiada Sambungan - BEN'S FRY</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #fff7ec;
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: #1f2937;
+            text-align: center;
+        }
+        .card {
+            max-width: 360px;
+            width: 100%;
+            background: #fff;
+            border-radius: 20px;
+            border-top: 5px solid #f47b20;
+            padding: 32px 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+        .logo { font-size: 32px; font-weight: 800; margin: 16px 0 4px; }
+        .logo .ben { color: #f47b20; }
+        .logo .fry { color: #1e4fa8; }
+        h1 { font-size: 20px; margin: 16px 0 8px; }
+        p { color: #6b7280; line-height: 1.5; margin: 0 0 12px; }
+        .warning {
+            background: #fde8e8;
+            color: #b02a37;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            margin: 16px 0;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 12px;
+            background: #f47b20;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .checkered {
+            height: 10px;
+            border-radius: 4px;
+            margin-top: 24px;
+            background: repeating-conic-gradient(#1e4fa8 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img src="/icons/icon-192.png" alt="BEN'S FRY" width="72" height="72" style="border-radius: 16px;">
+        <div class="logo"><span class="ben">BEN'S</span> <span class="fry">FRY</span></div>
+
+        <h1>📶 Tiada sambungan internet</h1>
+        <p>Sila semak Wi-Fi atau data telefon anda, kemudian cuba lagi.</p>
+
+        <div class="warning">
+            ⚠️ Clock In / Clock Out <strong>memerlukan internet</strong>.
+            Jika anda baru menekan butang, tindakan itu <strong>belum direkod</strong>.
+        </div>
+
+        <button type="button" onclick="window.location.reload()">Cuba Lagi</button>
+
+        <div class="checkered"></div>
+    </div>
+</body>
+</html>
