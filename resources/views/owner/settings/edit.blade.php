@@ -1,9 +1,9 @@
-<x-layout title="Tetapan Shift">
+<x-layout title="Tetapan">
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
 
-            <h1 class="h4 mb-1">Tetapan Shift</h1>
-            <p class="text-muted mb-4">Waktu kerja dan peraturan lewat untuk semua staff.</p>
+            <h1 class="h4 mb-1">Tetapan</h1>
+            <p class="text-muted mb-4">Waktu kerja, peraturan lewat dan kadar gaji untuk semua staff.</p>
 
             <div class="card shadow-sm border-0 card-accent">
                 <div class="card-body p-4">
@@ -48,9 +48,28 @@
                             @enderror
                         </div>
 
+                        <div class="mb-4">
+                            <label for="hourly_rate" class="form-label">Kadar Gaji Sejam (RM)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RM</span>
+                                <input type="number" id="hourly_rate" name="hourly_rate"
+                                    value="{{ old('hourly_rate', $hourlyRate) }}"
+                                    class="form-control @error('hourly_rate') is-invalid @enderror"
+                                    min="0" max="1000" step="0.01" inputmode="decimal" required>
+                                @error('hourly_rate')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="form-text">
+                                Gaji dikira ikut minit sebenar. Contoh: kerja 8 jam 53 minit
+                                dengan kadar RM9 sejam = <strong>RM79.95</strong>.
+                                Kadar ini digunakan untuk <strong>semua</strong> kiraan gaji, termasuk rekod lama.
+                            </div>
+                        </div>
+
                         <div class="alert alert-info small">
-                            ℹ️ Perubahan hanya berkuat kuasa untuk Clock In <strong>selepas</strong> ini.
-                            Rekod lama tidak akan berubah.
+                            ℹ️ Perubahan waktu shift dan tempoh ihsan hanya berkuat kuasa untuk Clock In <strong>selepas</strong> ini.
+                            Status lewat dalam rekod lama tidak akan berubah.
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 py-2">Simpan Tetapan</button>
