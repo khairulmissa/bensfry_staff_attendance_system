@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AttendanceCalendarService;
+use App\Services\PayService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,6 +17,7 @@ class OwnerReportController extends Controller
 
     public function __construct(
         private AttendanceCalendarService $calendar,
+        private PayService $pay,
     ) {}
 
     public function index(Request $request): View
@@ -47,6 +49,8 @@ class OwnerReportController extends Controller
             'month' => $month,
             'rows' => $rows,
             'totals' => $totals,
+            'pay' => $this->pay,
+            'hourlyRate' => $this->pay->hourlyRate(),
         ]);
     }
 }

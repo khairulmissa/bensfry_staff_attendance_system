@@ -57,7 +57,24 @@
             @if ($attendances->isEmpty())
                 <p class="text-muted mb-0">Tiada rekod untuk filter ini.</p>
             @else
-                <p class="text-muted small mb-2">Jumlah rekod: {{ $attendances->total() }}</p>
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                    <div class="border rounded px-3 py-2">
+                        <div class="small text-muted">Jumlah Rekod</div>
+                        <div class="fw-bold">{{ $attendances->total() }}</div>
+                    </div>
+                    <div class="border rounded px-3 py-2">
+                        <div class="small text-muted">Jumlah Jam</div>
+                        <div class="fw-bold">{{ \App\Models\Attendance::formatMinutes($totalMinutes) }}</div>
+                    </div>
+                    <div class="border rounded px-3 py-2">
+                        <div class="small text-muted">Jumlah Gaji</div>
+                        <div class="fw-bold text-success">{{ \App\Services\PayService::formatRm($totalPay) }}</div>
+                    </div>
+                </div>
+                <p class="text-muted small mb-2">
+                    Kadar: RM{{ number_format($hourlyRate, 2) }} sejam.
+                    Jumlah di atas ikut filter yang dipilih (semua page). Sesi yang belum Clock Out tidak dikira.
+                </p>
 
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -68,6 +85,7 @@
                                 <th>Masuk</th>
                                 <th>Keluar</th>
                                 <th>Tempoh</th>
+                                <th>Gaji</th>
                                 <th>Lokasi</th>
                             </tr>
                         </thead>
@@ -90,6 +108,9 @@
                                         @endif
                                     </td>
                                     <td class="text-nowrap">{{ $attendance->durationLabel() }}</td>
+                                    <td class="text-nowrap fw-semibold">
+                                        {{ \App\Services\PayService::formatRm($pay->payForMinutes($attendance->durationInMinutes())) }}
+                                    </td>
                                     <td class="text-nowrap">
                                         <a href="https://www.google.com/maps?q={{ $attendance->clock_in_latitude }},{{ $attendance->clock_in_longitude }}"
                                             target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">Masuk</a>

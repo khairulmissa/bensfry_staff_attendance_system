@@ -39,6 +39,7 @@
                                 <th class="text-center">MC</th>
                                 <th class="text-center">Tidak Hadir</th>
                                 <th>Jumlah Jam</th>
+                                <th>Jumlah Gaji</th>
                                 <th class="text-center">Belum Clock Out</th>
                                 <th></th>
                             </tr>
@@ -74,6 +75,7 @@
                                         @endif
                                     </td>
                                     <td class="text-nowrap">{{ \App\Models\Attendance::formatMinutes($row['total_minutes']) }}</td>
+                                    <td class="text-nowrap fw-semibold text-success">{{ \App\Services\PayService::formatRm($pay->payForMinutes($row['total_minutes'])) }}</td>
                                     <td class="text-center">
                                         @if ($row['open_sessions'] > 0)
                                             <span class="badge bg-warning text-dark">{{ $row['open_sessions'] }}</span>
@@ -103,6 +105,7 @@
                                 <td class="text-center">{{ $totals['mc'] }}</td>
                                 <td class="text-center">{{ $totals['absent'] }}</td>
                                 <td class="text-nowrap">{{ \App\Models\Attendance::formatMinutes($totals['total_minutes']) }}</td>
+                                <td class="text-nowrap">{{ \App\Services\PayService::formatRm($pay->payForMinutes($totals['total_minutes'])) }}</td>
                                 <td class="text-center">{{ $totals['open_sessions'] }}</td>
                                 <td></td>
                             </tr>
@@ -112,7 +115,8 @@
 
                 <div class="text-muted small mt-3">
                     <p class="mb-1">ℹ️ <strong>Tidak Hadir</strong> = hari yang sudah lepas, tiada Clock In, dan tiada tanda Off Day / Cuti / MC.</p>
-                    <p class="mb-0">ℹ️ Sesi yang <strong>belum Clock Out</strong> tidak dikira dalam jumlah jam.</p>
+                    <p class="mb-1">ℹ️ Sesi yang <strong>belum Clock Out</strong> tidak dikira dalam jumlah jam dan gaji.</p>
+                    <p class="mb-0">ℹ️ <strong>Jumlah Gaji</strong> = jumlah jam &times; RM{{ number_format($hourlyRate, 2) }} sejam (tukar kadar di page Tetapan).</p>
                 </div>
             @endif
         </div>
