@@ -1,66 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BEN'S FRY Staff Attendance System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A staff attendance web app built for **Ben's Fry**, a fried chicken restaurant in Pasir Gudang, Johor. It is **in daily use by the restaurant's staff**.
 
-## About Laravel
+Staff clock in and out from their own phones, but only when they are physically at the restaurant. The owner sees who is working, who was late and how many hours everyone worked, and can export the records for payroll.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Built with **Laravel 12, PHP 8.2+, MySQL and Bootstrap 5**, and installable on phones as a **Progressive Web App**. The interface is in Malay, for the restaurant's staff.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+> Screenshots below use **demo data**. The names and records are made up.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Staff: clock in | Staff: attendance history |
+|---|---|
+| <img src="docs/screenshots/staff-clock-in.jpg" alt="Staff clock-in screen" width="300"> | <img src="docs/screenshots/staff-history.jpg" alt="Staff monthly attendance calendar" width="300"> |
 
-## Learning Laravel
+**Owner: monthly report**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+![Owner monthly attendance report](docs/screenshots/owner-monthly-report.jpg)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+**Owner: attendance records with CSV export**
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+![Owner attendance records](docs/screenshots/owner-attendance-records.jpg)
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Features
 
-### Premium Partners
+### For staff
+- **One-tap Clock In / Clock Out** from a phone, with the current time and today's shift shown.
+- **GPS geofence:** clock-in and clock-out only work within **100 m** of the restaurant.
+- **Up to 2 sessions a day**, so staff can clock out for a break and clock back in.
+- **Monthly history calendar** with days present, late days, total hours, and off days, leave and MC.
+- **Installable as an app (PWA)**, with an offline page when there is no connection.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### For the owner
+- **Dashboard** showing active staff, who is present today and who is working right now.
+- **Attendance records** filtered by staff and date range, with the clock-in and clock-out locations.
+- **Monthly report** per staff member: present, late, off day, leave, MC, absent, total hours and sessions not yet clocked out.
+- **Excel-ready CSV export** (UTF-8 with BOM, so Excel shows special characters correctly).
+- **Staff management:** add, edit and deactivate staff accounts.
+- **Day-offs:** record off days, leave and MC.
+- **Settings:** shift start and end times, and the late-arrival grace period.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## How it works
 
-## Code of Conduct
+### Location check (geofence)
+1. The browser sends the phone's latitude, longitude and GPS **accuracy**.
+2. The server rejects the request if the accuracy is worse than the limit (default 100 m), so a weak, imprecise signal can't be used.
+3. The server calculates the distance to the restaurant with the **Haversine formula** and rejects anything outside the allowed radius.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+All checks run **on the server**, not in the browser.
 
-## Security Vulnerabilities
+### Late detection
+- The owner sets the shift start time and a **grace period** (for example 20 minutes).
+- A clock-in at or after *shift start + grace period* is marked late, and the late minutes are saved.
+- Only the **first session** of the day can be late. Coming back from a break is never counted as late.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Reliable records
+- The clock-in time comes from the **server clock**, not the phone, so it can't be faked by changing the phone's time.
+- Each clock-in and clock-out runs in a **database transaction** that **locks the staff member's row** (`lockForUpdate`). Two taps at the same moment can't create duplicate sessions.
 
-## License
+### Security
+- **Role-based access:** owner pages and staff pages are separated by middleware. The owner can't clock in, and staff can't open owner pages.
+- **Login throttling:** 5 attempts per minute.
+- **Deactivated staff** are logged out on their next request.
+- **Password changes** log the user out of their other devices. When the owner resets a staff password, that staff member is logged out everywhere.
+- New staff can't be given the owner role through the staff form, and the owner account can't be edited from staff management.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Backend | Laravel 12, PHP 8.2+ |
+| Database | MySQL (SQLite for quick local runs) |
+| Frontend | Blade, Bootstrap 5, Bootstrap Icons, Vite |
+| Mobile | Progressive Web App (manifest and service worker), browser Geolocation API |
+| Testing | PHPUnit (37 feature tests) |
+
+---
+
+## Project structure
+
+```
+app/
+├── Http/Controllers/
+│   ├── AttendanceController.php        # clock in / clock out (staff)
+│   ├── Staff*Controller.php            # staff dashboard and history
+│   └── Owner*Controller.php            # dashboard, records, reports, staff, day-offs, settings
+├── Http/Middleware/
+│   ├── EnsureUserHasRole.php           # owner / staff access
+│   └── EnsureUserIsActive.php          # logs out deactivated accounts
+├── Models/                             # User, Attendance, DayOff, Setting
+└── Services/
+    ├── GeofenceService.php             # Haversine distance and GPS accuracy limits
+    ├── ShiftService.php                # shift times and late detection
+    └── AttendanceCalendarService.php   # monthly calendar and report totals
+config/attendance.php                   # restaurant location, radius, accuracy
+public/manifest.webmanifest, public/sw.js  # PWA
+tests/Feature/                          # PHPUnit feature tests
+```
+
+---
+
+## Getting started
+
+**Requirements:** PHP 8.2+, Composer, Node.js and MySQL.
+
+```bash
+git clone https://github.com/khairulmissa/bensfry_staff_attendance_system.git
+cd bensfry_staff_attendance_system
+
+composer install
+npm install
+npm run build
+
+cp .env.example .env
+php artisan key:generate
+```
+
+Edit `.env` with your database and restaurant location (see **Configuration** below), then:
+
+```bash
+php artisan migrate
+php artisan db:seed      # asks for the owner's name, username and password
+php artisan serve
+```
+
+Open <http://127.0.0.1:8000> and log in with the owner account. Add staff from the **Staff** page.
+
+> Location access only works on **HTTPS** or `localhost`, so deploy the app behind HTTPS.
+
+### Configuration
+
+| Variable | What it does | Default |
+|---|---|---|
+| `RESTAURANT_LATITUDE` | Latitude of the restaurant (centre of the geofence) | – |
+| `RESTAURANT_LONGITUDE` | Longitude of the restaurant | – |
+| `ATTENDANCE_RADIUS_METERS` | How far from the restaurant staff can clock in | `100` |
+| `ATTENDANCE_MAX_ACCURACY_METERS` | Weakest GPS accuracy still accepted | `100` |
+
+Shift times and the late grace period are set by the owner on the **Settings** page.
+
+---
+
+## Running the tests
+
+The tests run against a separate MySQL database. As a safety check, they refuse to run unless the database name ends with `_test`, so they can never wipe real data.
+
+```bash
+mysql -u root -p -e "CREATE DATABASE bensfry_attendance_test"
+php artisan test
+```
+
+The **37 feature tests** cover:
+- clock-in inside and outside the geofence, weak GPS accuracy and missing location
+- server-side clock-in time, duplicate clock-ins and the 2-sessions-per-day limit
+- late detection, the grace period and breaks
+- owner and staff access, guests and deactivated accounts
+- login throttling and password security
+
+---
+
+## Author
+
+**Muhammad Khairulmissa Miswany**, freelance developer for Ben's Fry
+Portfolio: [khairulmissa.github.io](https://khairulmissa.github.io) · GitHub: [@khairulmissa](https://github.com/khairulmissa)
